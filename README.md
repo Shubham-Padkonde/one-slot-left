@@ -16,6 +16,8 @@ Open the sample. Its 38 rows describe 37 projects. Assuming both example cycles 
 
 This is a simulation. The example mixes historical project titles, invented examples and illustrative identifiers. It does not advertise live openings.
 
+The coloured lines show how distinct projects share the available slots. Hover or focus a programme to isolate its lines. Grey lines stop when no slot is available. On large lists the diagram samples the lines, while the numbers continue to show the full totals. Press `/` to search.
+
 ## Import your shortlist
 
 Choose **Import list** to paste cells from Excel or Google Sheets, or upload a UTF-8 CSV. The app appends rows to **My list**. The limit is 1,000 rows. For a native workbook, copy the cells or export one sheet as CSV.
@@ -67,8 +69,9 @@ node --test tests/*.test.mjs
 | --- | --- |
 | `docs/engine.mjs` | CSV and TSV import, project matching, rules, dates and CSV export |
 | `docs/planner.mjs` | Page state, forms, actions, keyboard controls and browser storage |
-| `docs/ui.mjs` | Escaping, labels, links, icons and ticket illustration |
+| `docs/ui.mjs` | Escaping, labels, links, icons and the application flow diagram |
 | `docs/index.html` and `docs/style.css` | Page structure and responsive light and dark themes |
+| `tests/ui.test.mjs` | Diagram counts, grouping, and scaled views |
 | `tests/engine.test.mjs` | Rule, import, history and duplicate regression tests |
 
 ### A bug caught during development

@@ -1,5 +1,5 @@
 import {policies, program, safeURL, cleanURL, example, empty, analyse, parse, csv} from './engine.mjs'
-import {esc as e, icon, link, tickets, count, date} from './ui.mjs'
+import {esc as e, icon, link, flowChart, count, date} from './ui.mjs'
 
 const $=id=>document.getElementById(id)
 const dialog=$('modal')
@@ -36,23 +36,35 @@ function render(){
   $('theme').innerHTML=icon(db.dark?'sun':'moon')
   $('theme').title=db.dark?'Use light theme':'Use dark theme'
   $('planner').hidden=ruleView;$('rules').hidden=!ruleView
-  for(const id of ['rules','planner'])$(id+'Nav').classList.toggle('active',id===(ruleView?'rules':'planner'))
+  for(const id of ['rules','planner']){
+    const el=$(id+'Nav')
+    const active=id===(ruleView?'rules':'planner')
+    el.classList.toggle('active',active)
+    if(active)el.setAttribute('aria-current','page')
+    else el.removeAttribute('aria-current')
+  }
   $('saveState').innerHTML=icon('lock')+(saved?'Saved on this device':'Browser storage unavailable. Export before leaving.')
   if(ruleView){showLibrary();return}
   report=analyse(current(),db.demo)
   const {slots,total,repeats,submitted,review,groups}=report
   $('sample').setAttribute('aria-pressed',db.demo)
   $('mine').setAttribute('aria-pressed',!db.demo)
-  $('modeNote').textContent=db.demo?'Practice with simulated openings and historical rules.':'Based on your saved projects and application history.'
-  $('summary').innerHTML=`<div class="score"><div class="count"><b>${slots}</b><span>application slot${slots===1?'':'s'} left</span></div>
-   <div class="metrics">${[[current().rows.length,'Rows imported'],[total,'Distinct entries'],[repeats,'Duplicates'],[submitted,'Applied']].map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('')}</div>
-   <button class="flat explain" data-act="breakdown">${icon('info')}How this is counted</button></div>${tickets(slots)}`
+  $('modeNote').textContent=db.demo?'Simulation with both programmes open':'Your projects and application history'
+  const rows=current().rows.length
+  const metrics=[['rows','Rows imported',rows],['copy','Duplicates',repeats],['distinct','Distinct entries',total],['sent','Applied',submitted]]
+  $('summary').classList.toggle('blank',!rows)
+  $('summary').innerHTML=rows?`
+  <div class="metrics">${metrics.map(([symbol,label,n])=>`<div>${icon(symbol)}<span>${label}</span><b>${n}</b></div>`).join('')}</div>
+  ${flowChart(report)}
+  <div class="score"><div class="count"><b class="${slots>=1000?'long':''}">${slots}</b><span>application slot${slots===1?'':'s'} left</span></div>
+  <button class="flat explain" data-act="breakdown">${icon('info')}How this is counted</button></div>`:''
   $('nGroups').textContent=groups.length
   $('filters').innerHTML=[['all','All',groups.length],['open','Available',groups.filter(g=>g.remaining).length],['review','Needs review',review],['applied','Applied',submitted]].map(([key,t,n])=>`<button class="tab" data-act="filter" data-value="${key}" aria-pressed="${filter===key}">${t}${key==='review'&&n?' ('+n+')':''}</button>`).join('')
   showGroups()
 }
 function showGroups(){
   const query=$('query').value.toLowerCase().trim()
+  highlight(null)
   const html=report.groups.map((g,id)=>{
     const projects=g.projects.filter(p=>
       (filter==='all'||filter==='open'&&g.remaining&&!p.applied&&!p.review||filter==='review'&&p.review||filter==='applied'&&p.applied)
@@ -60,13 +72,12 @@ function showGroups(){
     if(!projects.length)return ''
     const expanded=opened.has(g.id)||!!query||filter==='applied'||filter==='review'
     const badge=g.closed?'Closed':g.review&&!g.remaining?'Review':count(g.remaining,'slot')+' left'
-    const mark=({kaust:'K',iitgn:'IG',iiitd:'ID',google:'G'})[g.id]||g.name.slice(0,2).toUpperCase()
     const summary=g.closed?'Archived cycle':g.kind==='cap'&&g.max===1?'Choose one project':g.label
-    return `<article data-group="${id}">
+    return `<article data-group="${id}" style="--group-color:var(--tone${id%4})">
     <button class="group" data-act="toggle" aria-expanded="${expanded}" aria-controls="details${id}">
-      <span class="monogram ${g.id.startsWith('other:')?'custom':g.id}">${e(mark)}</span>
-      <span class="org"><strong>${e(g.name)}</strong><span>${count(g.total,'project')}${g.repeats?' · '+count(g.repeats,'duplicate'):''}${g.review?' · '+g.review+' to review':''}</span></span>
-      <span class="ruleLabel">${icon('book')}${e(summary)}</span>
+      <span class="org"><strong>${e(g.name)}</strong>${g.repeats||g.review?`<span>${[g.repeats?count(g.repeats,'duplicate'):'',g.review?g.review+' to review':''].filter(Boolean).join(' · ')}</span>`:''}</span>
+      <span class="projectsCount">${count(g.total,'project')}</span>
+      <span class="ruleLabel">${e(summary)}</span>
       <span class="badge ${g.closed||!g.remaining?(g.review?'warn':'grey'):''}">${badge}</span>${icon('down')}
     </button>
     <div id="details${id}" class="details" ${expanded?'':'hidden'}>
@@ -76,9 +87,29 @@ function showGroups(){
     ${g.id.startsWith('other:')?'<button class="secondary small" data-act="rule">'+(g.manual?'Edit rule':'Set rule')+'</button>':''}</div>
     <div class="projects">${projects.map(p=>projectRow(g,p)).join('')}</div>`:''}</div></article>`
   }).join('')
-  $('programmes').innerHTML=html||`<div class="empty">${icon(report.total?'search':'box')}<h3>${report.total?'No matching projects':'Start your own list'}</h3>
+  const heading='<div class="cols" aria-hidden="true"><span>Programme</span><span>Projects</span><span>Application rule</span><span>Available</span></div>'
+  $('programmes').innerHTML=html?heading+html:`<div class="empty">${icon(report.total?'search':'box')}<h3>${report.total?'No matching projects':'Start your own list'}</h3>
   <p>${report.total?'Try a different filter or project name.':'Paste rows from a spreadsheet, upload a CSV or add one project at a time.'}</p>
   ${report.total?'<button data-act="resetView" class="secondary">Show all</button>':'<button data-act="import" class="primary">Import list</button>'}</div>`
+}
+// The table doubles as a legend for the flow diagram.
+function highlight(row){
+  const id=row?.dataset.group
+  for(const line of $('summary').querySelectorAll('[data-flow]')){
+    line.classList.toggle('dimmed',id!==undefined && line.dataset.flow!==id)
+  }
+}
+for(const event of ['pointerover','focusin']){
+  $('programmes').addEventListener(event,ev=>{
+    const row=ev.target.closest('article')
+    if(row&&!row.contains(ev.relatedTarget))highlight(row)
+  })
+}
+for(const event of ['pointerout','focusout']){
+  $('programmes').addEventListener(event,ev=>{
+    const row=ev.target.closest('article')
+    if(row&&!row.contains(ev.relatedTarget))highlight(null)
+  })
 }
 function projectRow(g,p){
   const info=p.ambiguous?'Shared link · add a specific ID':p.unknown?'Add a project ID or specific URL':p.ref||p.url
@@ -95,8 +126,8 @@ function projectRow(g,p){
 }
 function showLibrary(){
   $('rules').innerHTML=`<div class="heading"><h1>Rule library</h1><a class="secondary" href="#planner">Back to planner</a></div>
-  <p class="lede">Match your programme to an official source. Check eligibility and closing dates before applying. Limits last checked on 23 December 2026.</p>
-  <div class="library">${policies.map(p=>`<article><div class="row"><span class="badge ${p.archived?'grey':''}">${p.archived?'Archived':'Source linked'}</span></div>
+  <p class="lede">Check the official limits for each programme. Confirm deadlines and eligibility separately.</p>
+  <div class="library">${policies.map((p,i)=>`<article style="--group-color:var(--tone${i%4})"><div class="row"><span class="libstatus">${p.archived?'Archived cycle':'Last checked 23 Dec 2026'}</span></div>
     <h2>${e(p.name)}</h2><strong>${p.label}</strong><p>${p.note}</p>${link(p.source,'Read official rule')}</article>`).join('')}</div>
   <p class="note">Archived programmes contribute zero slots in My list. For another programme, include its cycle in the name, then set a rule after reviewing the source.</p>`
 }
@@ -115,7 +146,7 @@ function breakdown(){
   modal('Your application count',`<p>Count each distinct project once within its programme. Subtract submitted applications, then apply the programme’s remaining limit.</p>
   ${report.groups.map(g=>`<div class="line"><div><strong>${e(g.name)}</strong><p>${g.total} distinct · ${g.submitted} applied · ${g.review} to review</p><span>${g.closed?'Closed':e(g.label)}</span></div><b>${g.remaining}</b></div>`).join('')}
   <div class="line"><strong>Slots left</strong><b>${report.slots}</b></div>
-  <p>${db.demo?'This sample assumes both programmes are open. Titles and IDs include illustrative examples. ':''}Check eligibility and deadlines separately. Unknown rules and missing identifiers contribute zero slots.</p>`)
+  <p>${db.demo?'This sample assumes both programmes are open. Titles and IDs include illustrative examples. ':''}A grey line stops where a project has no available slot. Large lists use a scaled diagram. Verify eligibility and dates separately.</p>`)
 }
 function help(){
   modal('How it works',`<h3>Try the sample</h3><p>Open KAUST VSRP and mark one project applied. The 34 other options remain visible, but the programme now has zero slots left. Undo restores your choice.</p>
@@ -134,7 +165,7 @@ function importList(){
     <p id="preview" aria-live="polite"></p>`,data=>{
       const rows=parse(data.get('rows'))
       if(rows.length+db.mine.rows.length>1000)throw Error('Your personal list can hold 1,000 rows.')
-      change(()=>{db.demo=false;db.mine.rows.push(...rows);resetView();opened.add(program(rows[0].org).id)},count(rows.length,'row')+' imported')
+      change(()=>{db.demo=false;db.mine.rows.push(...rows);resetView();opened.add(program(rows[0].org).id);window.scrollTo(0,0)},count(rows.length,'row')+' imported')
     },'Import rows')
   $('rows').oninput=()=>{
     try{
@@ -288,7 +319,15 @@ document.addEventListener('click',ev=>{
   }
 })
 $('query').oninput=showGroups
-window.addEventListener('hashchange',render)
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)})
+document.addEventListener('keydown',event=>{
+  if(dialog.open||$('planner').hidden||event.metaKey||event.ctrlKey||event.altKey)return
+  if(event.key==='/'&&!event.target.matches('input,textarea,select')){
+    event.preventDefault()
+    $('query').focus()
+  }
+})
+
 window.addEventListener('focus',()=>{if(!dialog.open&&report?.groups.some(g=>g.kind==='rolling'))render()})
 window.addEventListener('storage',ev=>{
   if(ev.key!==key||!ev.newValue)return

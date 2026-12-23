@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>One Slot Left · Application planner</title>
-<meta name="description" content="Turn internship lists into application counts with duplicate detection, programme limits and links to official rules. Your list stays on this device.">
-<meta name="theme-color" content="#101415">
+<meta name="description" content="See how many internship applications you can make. Compare programme limits, catch repeated listings and track what you have already submitted.">
+<meta name="theme-color" content="#101113">
 <link rel="icon" href="./mark.svg">
 <link rel="stylesheet" href="./style.css">
 <script type="module" src="./planner.mjs"></script>
 </head>
 <body>
 <header><div class="wrap top">
-<a class="brand" href="#planner"><img width="36" height="36" src="./mark.svg" alt="">One Slot Left</a>
-<nav aria-label="Main"><a href="#planner" id="plannerNav">Planner</a><a href="#rules" id="rulesNav">Rule library</a></nav>
+<a class="brand" href="#planner"><img width="32" height="32" src="./mark.svg" alt="">One Slot Left</a>
+<nav aria-label="Main"><a href="#planner" id="plannerNav"><i data-i="layers"></i>Planner</a><a href="#rules" id="rulesNav"><i data-i="book"></i>Rule library</a></nav>
 <div class="controls"><button data-act="help" class="flat" aria-label="How it works"><i data-i="help"></i><span>How it works</span></button>
 <button class="icon" id="theme" data-act="theme" aria-label="Switch colour theme"></button></div>
 </div></header>
@@ -23,10 +23,12 @@
 <div class="switchrow"><div class="switch" aria-label="List" role="group"><button data-act="sample" id="sample">Sample list</button><button data-act="mine" id="mine">My list</button></div>
 <span id="modeNote" class="note"></span></div>
 <section id="summary" aria-label="Application count"></section>
-<div class="toolbar"><h2>Programmes <span id="nGroups"></span></h2>
-<div class="search"><i data-i="search"></i><input id="query" type="search" aria-label="Search projects" placeholder="Search projects"></div>
-<button class="icon secondary" data-act="options" aria-label="List options" title="Export, reset or clear list"><i data-i="more"></i></button></div>
-<div id="filters" class="filters"></div>
+<div class="toolbar">
+<h2>Programmes <span id="nGroups"></span></h2>
+<div id="filters" class="filters" role="group" aria-label="Filter projects"></div>
+<div class="search"><i data-i="search"></i><input id="query" type="search" aria-label="Search projects" placeholder="Search projects"><kbd>/</kbd></div>
+<button class="icon secondary" data-act="options" aria-label="List options" title="Export, reset or clear list"><i data-i="more"></i></button>
+</div>
 <div id="programmes"></div>
 </section>
 <section id="rules" hidden></section>
