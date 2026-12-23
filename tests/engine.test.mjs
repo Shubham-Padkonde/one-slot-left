@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {analyse, parse, csv, example, empty, program, safeURL, cleanURL, DAY} from '../dist/engine.mjs'
-import {esc} from '../dist/ui.mjs'
+import {analyse, parse, csv, example, empty, program, safeURL, cleanURL, DAY} from '../docs/engine.mjs'
+import {esc} from '../docs/ui.mjs'
 
 const now=Date.UTC(2026,11,23,12)
 function make(text){return {...empty(),rows:parse(text)}}

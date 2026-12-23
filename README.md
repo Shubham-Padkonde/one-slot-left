@@ -1,6 +1,6 @@
 # One Slot Left
 
-[Open the live planner](https://one-slot-left.clever-gull-2926.chatgpt.site)
+[Open the live planner](https://shubham-padkonde.github.io/one-slot-left/)
 
 An internship list may contain dozens of real projects while allowing only one active application. One Slot Left turns pasted spreadsheet rows into a count of applications, with a reason for each limit.
 
@@ -9,7 +9,7 @@ An internship list may contain dozens of real projects while allowing only one a
 Run the following from this folder with Python 3. Visit http://localhost:8080 in a browser. The app uses native JavaScript modules, so serve it over HTTP.
 
 ```sh
-python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
+python3 -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```
 
 Open the sample. Its 38 rows describe 37 projects. Assuming both example cycles are open and the student qualifies, 35 KAUST projects allow one active application. Two distinct IIT Gandhinagar projects allow two separate submissions. One repeated project adds zero. Expand KAUST and mark one project applied. The remaining count changes from three to two. Undo restores the original count.
@@ -51,6 +51,10 @@ Policies checked on 23 December 2026.
 - [IIIT-Delhi Summer 2026](https://iiitd.ac.in/placement/summer-internships) allowed up to three project choices. This cycle is archived.
 - [Google Careers](https://support.google.com/googlecareers/answer/6095391?hl=en) limits applications in a rolling 30 days and specifies a separate 90-day interval for the same role. Calculated dates are estimates from the times you entered.
 
+## Hosting
+
+GitHub Pages serves the static files in `docs/` from the main branch. All project data stays in the current browser.
+
 ## Development and checks
 
 Run tests with Node.js 20 or later. No package installation or API keys are needed.
@@ -61,10 +65,10 @@ node --test tests/*.test.mjs
 
 | File | What it does |
 | --- | --- |
-| `dist/engine.mjs` | CSV and TSV import, project matching, rules, dates and CSV export |
-| `dist/planner.mjs` | Page state, forms, actions and browser storage |
-| `dist/ui.mjs` | Escaping, labels, links, icons and ticket illustration |
-| `dist/index.html` and `dist/style.css` | Page structure and responsive light and dark themes |
+| `docs/engine.mjs` | CSV and TSV import, project matching, rules, dates and CSV export |
+| `docs/planner.mjs` | Page state, forms, actions, keyboard controls and browser storage |
+| `docs/ui.mjs` | Escaping, labels, links, icons and ticket illustration |
+| `docs/index.html` and `docs/style.css` | Page structure and responsive light and dark themes |
 | `tests/engine.test.mjs` | Rule, import, history and duplicate regression tests |
 
 ### A bug caught during development
@@ -75,5 +79,5 @@ Two entries for the same role counted twice if one included an ID and the other 
 
 The app operates in the browser and stores data in local storage for that origin. It has no analytics, upload service or external AI calls. Anyone using the same browser profile may see saved rows. Clear a list from its menu or remove site data to erase the local records. Use sample or public postings for demonstrations.
 
-AI assistance was used for research, code, tests and documentation. The bundled DM Sans and Space Grotesk font subsets are distributed under the SIL Open Font License. Their notices are in `dist/fonts`.
+AI assistance was used for research, code, tests and documentation. The bundled DM Sans and Space Grotesk font subsets are distributed under the SIL Open Font License. Their notices are in `docs/fonts`.
 
